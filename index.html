@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Rent Kro - Premium Property Rentals">
+  <title>Rent Kro Premium</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .auth-switch { text-align: center; margin-top: 15px; font-size: 0.95rem; color: var(--text-sec); }
+    .auth-switch a { color: var(--primary); font-weight: 700; text-decoration: none; }
+    .wishlist-btn { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.9); color: var(--danger); font-size: 1.3rem; display: flex; align-items: center; justify-content: center; z-index: 10; cursor: pointer; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.15); transition: transform 0.2s; backdrop-filter: blur(5px); }
+    .wishlist-btn:active { transform: scale(0.9); }
+    .back-btn { position: absolute; top: 16px; left: 16px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.9); color: var(--text); font-size: 1.3rem; display: flex; align-items: center; justify-content: center; z-index: 10; cursor: pointer; border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.15); backdrop-filter: blur(5px); }
+  </style>
+</head>
+<body>
+  <!-- Splash Screen -->
+  <div id="splash" class="splash active-screen">
+    <div class="splash-logo"><i class="fas fa-home"></i></div>
+    <h1 class="splash-title">Rent Kro</h1>
+    <p class="splash-sub">Premium Property Rentals</p>
+    <div class="loader"></div>
+  </div>
+
+  <!-- Auth Screen -->
+  <div id="auth" class="screen">
+    <div class="auth-box glass-panel">
+      <div class="auth-header">
+        <i class="fas fa-key icon-gradient"></i>
+        <h2 id="auth-title">Welcome Back</h2>
+        <p id="auth-subtitle">Login to continue to Rent Kro</p>
+      </div>
+      
+      <!-- Login Form -->
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="input-group">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="login-email" placeholder="Email Address" required>
+        </div>
+        <div class="input-group">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="login-password" placeholder="Password" required>
+        </div>
+        <button type="submit" class="btn-primary" id="login-btn" style="width:100%;">Sign In <i class="fas fa-arrow-right"></i></button>
+        <p class="auth-switch">Don't have an account? <a href="#" onclick="showAuthView('register')">Register</a></p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" onsubmit="handleRegister(event)" style="display:none;">
+        <div class="input-group">
+          <i class="fas fa-user"></i>
+          <input type="text" id="reg-name" placeholder="Full Name" required>
+        </div>
+        <div class="input-group">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="reg-email" placeholder="Email Address" required>
+        </div>
+        <div class="input-group">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="reg-password" placeholder="Password (min 6 char)" required minlength="6">
+        </div>
+        <div class="role-selector">
+          <label class="role-option">
+            <input type="radio" name="reg-role" value="customer" checked>
+            <div class="role-card"><i class="fas fa-search"></i><span>Customer</span></div>
+          </label>
+          <label class="role-option">
+            <input type="radio" name="reg-role" value="landlord">
+            <div class="role-card"><i class="fas fa-building"></i><span>Landlord</span></div>
+          </label>
+        </div>
+        <button type="submit" class="btn-primary" id="reg-btn" style="width:100%;">Create Account <i class="fas fa-user-plus"></i></button>
+        <p class="auth-switch">Already have an account? <a href="#" onclick="showAuthView('login')">Sign In</a></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App Content -->
+  <div id="main-app" class="screen">
+    <nav class="bottom-nav">
+      <!-- Customer Nav -->
+      <div id="nav-customer" class="nav-group" style="display: none;">
+        <button class="nav-item active" onclick="switchView('customer-home', this)"><i class="fas fa-compass"></i><span>Explore</span></button>
+        <button class="nav-item" onclick="switchView('customer-membership', this)"><i class="fas fa-crown"></i><span>VIP</span></button>
+        <button class="nav-item" onclick="switchView('messages', this)"><i class="fas fa-comments"></i><span>Messages</span></button>
+        <button class="nav-item" onclick="switchView('profile', this)"><i class="fas fa-user"></i><span>Profile</span></button>
+      </div>
+      <!-- Landlord Nav -->
+      <div id="nav-landlord" class="nav-group" style="display: none;">
+        <button class="nav-item active" onclick="switchView('landlord-home', this)"><i class="fas fa-building"></i><span>Properties</span></button>
+        <button class="nav-item" onclick="switchView('messages', this)"><i class="fas fa-comments"></i><span>Messages</span></button>
+        <button class="nav-item" onclick="switchView('landlord-add', this)"><i class="fas fa-plus-circle"></i><span>Add New</span></button>
+        <button class="nav-item" onclick="switchView('profile', this)"><i class="fas fa-user"></i><span>Profile</span></button>
+      </div>
+    </nav>
+
+    <div class="view-container">
+      <!-- CUSTOMER HOME -->
+      <div id="view-customer-home" class="view active-view">
+        <header class="app-header">
+          <div class="header-user">
+            <img src="https://ui-avatars.com/api/?name=User&background=6366f1&color=fff" alt="User" id="user-avatar">
+            <div>
+              <p>Good Morning 👋</p>
+              <h3 id="welcome-name">Customer</h3>
+            </div>
+          </div>
+          <button class="btn-icon" onclick="toggleTheme()"><i class="fas fa-moon"></i></button>
+        </header>
+
+        <div class="search-bar">
+          <i class="fas fa-search"></i>
+          <input type="text" id="search-input" placeholder="Search locations, budgets, or keywords..." onkeyup="filterProperties(this.value)" onchange="saveSearchRequirement(this.value)">
+          <button class="filter-btn"><i class="fas fa-sliders-h"></i></button>
+        </div>
+        
+        <div class="filter-chips">
+          <div class="chip active" onclick="selectChip(this, '')">All</div>
+          <div class="chip" onclick="selectChip(this, 'villa')">Villa</div>
+          <div class="chip" onclick="selectChip(this, 'apartment')">Apartment</div>
+          <div class="chip" onclick="selectChip(this, 'studio')">Studio</div>
+          <div class="chip" onclick="selectChip(this, 'pune')">Pune</div>
+          <div class="chip" onclick="selectChip(this, 'mumbai')">Mumbai</div>
+        </div>
+
+        <div class="membership-banner glass-panel" onclick="switchView('customer-membership', document.querySelectorAll('#nav-customer .nav-item')[1])">
+          <div class="banner-content">
+            <h4>Rent Kro Premium <i class="fas fa-crown" style="color:#fbbf24;"></i></h4>
+            <p>Get 10% off rent & priority viewings</p>
+          </div>
+          <button class="btn-sm">Upgrade</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h3 style="font-size: 1.3rem; font-weight: 800;">Top Picks For You</h3>
+          <span style="font-size:0.9rem; color:var(--primary); font-weight:600;">See All</span>
+        </div>
+        <div class="property-list" id="customer-property-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- CUSTOMER MEMBERSHIP -->
+      <div id="view-customer-membership" class="view">
+        <header class="app-header">
+          <h2 style="font-size: 1.8rem; font-weight: 800;">Membership Plans</h2>
+        </header>
+        <div class="membership-plans" style="margin-top:20px;">
+          <div class="plan-card glass-panel current-plan" id="plan-basic">
+            <div class="plan-header">
+              <h3>Basic</h3>
+              <div class="price">Free</div>
+            </div>
+            <ul class="plan-features">
+              <li><i class="fas fa-check"></i> Browse properties</li>
+              <li><i class="fas fa-check"></i> Save to wishlist</li>
+              <li><i class="fas fa-check"></i> Standard support</li>
+            </ul>
+            <span class="current-badge">Current Plan</span>
+          </div>
+
+          <div class="plan-card glass-panel premium-plan" id="plan-premium">
+            <div class="plan-header">
+              <h3>Gold Member <i class="fas fa-crown"></i></h3>
+              <div class="price">₹999<span>/mo</span></div>
+            </div>
+            <ul class="plan-features" style="margin-bottom:30px;">
+              <li><i class="fas fa-check"></i> 10% Discount on Rent</li>
+              <li><i class="fas fa-check"></i> Zero Security Deposit</li>
+              <li><i class="fas fa-check"></i> Priority Viewings</li>
+              <li><i class="fas fa-check"></i> 24/7 Dedicated Support</li>
+            </ul>
+            <button class="btn-primary" style="width:100%; background: var(--gradient-gold); box-shadow: 0 10px 20px rgba(251, 191, 36, 0.3);" onclick="upgradeMembership()">Upgrade to Gold</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LANDLORD HOME -->
+      <div id="view-landlord-home" class="view">
+        <header class="app-header">
+          <div>
+            <p style="color:var(--text-sec);">Landlord Dashboard</p>
+            <h3 style="font-size: 1.8rem; font-weight: 800;">My Properties</h3>
+          </div>
+          <button class="btn-icon" onclick="toggleTheme()"><i class="fas fa-moon"></i></button>
+        </header>
+        <div class="stats-grid">
+          <div class="stat-card glass-panel">
+            <i class="fas fa-home icon-gradient"></i>
+            <h2 id="total-props">0</h2>
+            <p>Listed Properties</p>
+          </div>
+          <div class="stat-card glass-panel">
+            <i class="fas fa-eye icon-gradient"></i>
+            <h2>1.2k</h2>
+            <p>Total Views</p>
+          </div>
+        </div>
+        <h3 style="font-size: 1.2rem; font-weight: 800; margin-bottom:16px; margin-top:24px;">Active Listings</h3>
+        <div class="property-list" id="landlord-property-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- MESSAGES VIEW (For both Customer & Landlord) -->
+      <div id="view-messages" class="view">
+        <header class="app-header">
+          <div>
+            <p style="color:var(--text-sec);">Inbox</p>
+            <h3 style="font-size: 1.8rem; font-weight: 800;">Messages</h3>
+          </div>
+        </header>
+        <div id="messages-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- LANDLORD ADD PROPERTY -->
+      <div id="view-landlord-add" class="view">
+        <header class="app-header">
+          <h2 style="font-size: 1.8rem; font-weight: 800;">Add New Property</h2>
+        </header>
+        <form id="add-property-form" class="glass-panel" style="padding: 24px; border-radius: 20px;" onsubmit="handleAddProperty(event)">
+          
+          <div class="file-upload-wrapper" id="upload-wrapper" onclick="document.getElementById('prop-image-file').click()">
+            <input type="file" id="prop-image-file" accept="image/*" onchange="previewImage(event)">
+            <i class="fas fa-cloud-upload-alt" id="upload-icon"></i>
+            <span id="upload-text">Tap to upload high-quality image</span>
+            <small>Supports JPG, PNG (Max 5MB)</small>
+            <img id="upload-preview" class="preview-img">
+          </div>
+
+          <div class="input-group">
+            <i class="fas fa-heading"></i>
+            <input type="text" id="prop-title" placeholder="Property Title (e.g. Luxury Villa)" required>
+          </div>
+          <div class="input-group">
+            <i class="fas fa-rupee-sign"></i>
+            <input type="number" id="prop-price" placeholder="Monthly Rent" required>
+          </div>
+          <div class="input-group">
+            <i class="fas fa-map-marker-alt"></i>
+            <input type="text" id="prop-location" placeholder="Location" required>
+          </div>
+          
+          <div style="display:flex; gap:12px; margin-bottom:16px;">
+            <div class="input-group" style="margin-bottom:0;">
+              <i class="fas fa-bed"></i>
+              <input type="number" id="prop-beds" placeholder="Beds" required>
+            </div>
+            <div class="input-group" style="margin-bottom:0;">
+              <i class="fas fa-bath"></i>
+              <input type="number" id="prop-baths" placeholder="Baths" required>
+            </div>
+          </div>
+          
+          <div class="input-group" style="align-items:flex-start;">
+            <i class="fas fa-align-left" style="margin-top:16px;"></i>
+            <textarea id="prop-desc" placeholder="Provide a detailed description to attract premium tenants..." rows="4" required></textarea>
+          </div>
+          <button type="submit" class="btn-primary" id="btn-post-prop" style="width:100%;">Publish Listing <i class="fas fa-paper-plane"></i></button>
+        </form>
+      </div>
+
+      <!-- PROFILE -->
+      <div id="view-profile" class="view">
+        <header class="app-header">
+          <h2 style="font-size: 1.8rem; font-weight: 800;">Profile & Settings</h2>
+        </header>
+        <div class="profile-card glass-panel" style="text-align: center; padding: 30px 24px; border-radius: var(--radius);">
+          <div class="profile-avatar" style="width: 90px; height: 90px; border-radius: 50%; background: var(--gradient); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; color: #fff; margin: 0 auto 16px; box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);">
+            <i class="fas fa-user"></i>
+          </div>
+          <h3 id="profile-name" style="font-size: 1.5rem; font-weight: 800; margin-bottom: 4px;">User</h3>
+          <p id="profile-role" style="text-transform: capitalize; color: var(--text-sec); margin-bottom: 24px; font-weight:600;">Role</p>
+          
+          <div id="customer-requirements" style="display:none; margin-bottom: 30px; text-align:left;">
+            <h4 style="font-size: 1rem; margin-bottom: 12px;"><i class="fas fa-clipboard-list icon-gradient"></i> Saved Search Requirements</h4>
+            <div class="glass-panel" style="padding: 16px; border-radius: 16px; background:var(--bg);">
+              <p id="req-latest-search" style="font-size:0.95rem; color:var(--text); font-weight: 600;">No recent searches recorded.</p>
+              <p style="font-size: 0.8rem; color: var(--text-sec); margin-top: 8px;">We use your latest search to find matches automatically and notify you of new premium listings.</p>
+            </div>
+          </div>
+
+          <button class="btn-secondary" onclick="logout()" style="width:100%; border-color: var(--danger); color: var(--danger);">
+            <i class="fas fa-sign-out-alt"></i> Secure Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- PROPERTY DETAIL (Overlay) -->
+      <div id="view-property-detail" class="detail-overlay">
+        <div class="detail-content glass-panel" style="min-height: 100vh; padding-bottom: 60px;">
+          <button class="back-btn" onclick="closePropertyDetail()"><i class="fas fa-arrow-left"></i></button>
+          <button class="wishlist-btn" id="btn-wishlist" onclick="toggleWishlist()"><i class="far fa-heart" id="wishlist-icon"></i></button>
+          
+          <div class="detail-image" id="detail-img-container" style="aspect-ratio: 1/1;">
+            <img id="detail-img" src="" alt="Property">
+            <div class="detail-price" id="detail-price">₹0<span>/mo</span></div>
+          </div>
+          
+          <div class="detail-body" style="padding: 35px 24px 24px; max-width: 600px; margin: 0 auto;">
+            <h2 id="detail-title" style="font-size: 2rem; font-weight: 800; line-height: 1.2; margin-bottom: 10px;">Title</h2>
+            <p class="detail-location" style="font-size: 1.1rem; color: var(--text-sec); margin-bottom: 24px;"><i class="fas fa-map-marker-alt"></i> <span id="detail-location">Location</span></p>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 30px;">
+              <div class="glass-panel" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; border-radius: 16px; text-align: center;">
+                <i class="fas fa-bed icon-gradient" style="font-size: 1.5rem; margin-bottom: 8px;"></i>
+                <div style="font-weight: 800; font-size: 1.1rem;"><span id="detail-beds">0</span></div>
+                <div style="font-size: 0.8rem; color: var(--text-sec);">Beds</div>
+              </div>
+              <div class="glass-panel" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; border-radius: 16px; text-align: center;">
+                <i class="fas fa-bath icon-gradient" style="font-size: 1.5rem; margin-bottom: 8px;"></i>
+                <div style="font-weight: 800; font-size: 1.1rem;"><span id="detail-baths">0</span></div>
+                <div style="font-size: 0.8rem; color: var(--text-sec);">Baths</div>
+              </div>
+              <div class="glass-panel" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; border-radius: 16px; text-align: center;">
+                <i class="fas fa-ruler-combined icon-gradient" style="font-size: 1.5rem; margin-bottom: 8px;"></i>
+                <div style="font-weight: 800; font-size: 1.1rem;">1.2k</div>
+                <div style="font-size: 0.8rem; color: var(--text-sec);">Sqft</div>
+              </div>
+            </div>
+
+            <h3 style="font-size: 1.4rem; font-weight: 800; margin-bottom: 12px;">About Property</h3>
+            <p id="detail-desc" style="color: var(--text-sec); line-height: 1.7; font-size: 1rem; margin-bottom: 30px;">Description goes here</p>
+
+            <div class="glass-panel" style="display: flex; align-items: center; gap: 16px; padding: 20px; border-radius: 20px; margin-bottom: 30px;">
+              <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--gradient); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;"><i class="fas fa-user-tie"></i></div>
+              <div style="flex: 1;">
+                <h4 style="font-weight: 800; font-size: 1.1rem; margin-bottom: 4px;">Listed by Owner</h4>
+                <p style="font-size: 0.9rem; color: var(--success); font-weight: 600;"><i class="fas fa-check-circle"></i> Identity Verified</p>
+              </div>
+            </div>
+
+            <button class="btn-primary" style="width:100%; font-size: 1.1rem; padding: 20px;" onclick="rentNow()"><i class="fas fa-comments"></i> Request & Chat</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT THREAD OVERLAY -->
+      <div id="view-chat-detail" class="chat-overlay">
+        <div class="chat-header">
+          <button class="back-btn" onclick="closeChat()"><i class="fas fa-arrow-left"></i></button>
+          <div style="flex:1;">
+            <h2 id="chat-title">Chat</h2>
+            <p id="chat-subtitle">Property Name</p>
+          </div>
+        </div>
+        <div class="chat-messages" id="chat-messages-container">
+          <!-- Messages Populated by JS -->
+        </div>
+        <div class="chat-input-area">
+          <input type="text" id="chat-input" placeholder="Type a message..." onkeypress="handleChatEnter(event)">
+          <button class="chat-send-btn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"><i class="fas fa-info-circle"></i> <span id="toast-msg">Message</span></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-storage-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
